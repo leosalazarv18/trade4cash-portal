@@ -1,0 +1,189 @@
+(() => {
+  const app = document.getElementById('app');
+  let data = null, admin = null;
+
+  // All dynamic content goes through text nodes, so user input is never parsed as HTML.
+  function h(tag, attrs = {}, ...children) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+    }
+    el.append(...children.flat(Infinity).filter((c) => c != null && c !== false));
+    return el;
+  }
+
+  const ERRORS = {
+    bad_credentials: 'Email or password is incorrect.', email_taken: 'That email is already registered.',
+    weak_password: 'Use a password with at least 10 characters.', invalid_email: 'Enter a valid email address.',
+    invalid_input: 'Check the fields and try again.', invalid_amount: 'Enter an amount from 1.00 to 1,000,000.00, with up to 2 decimals.',
+    insufficient_funds: 'The amount is higher than the available balance.', kyc_required: 'Verification must be approved first.',
+    account_limit: 'You can hold up to 5 accounts.', wrong_password: 'Your current password is incorrect.',
+    too_many_requests: 'Too many attempts. Please wait and try again.', must_accept: 'Please tick the confirmation box.',
+    already_processed: 'This item was already processed.',
+  };
+
+  async function request(path, body) {
+    const res = await fetch(`/api/${path}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'b2latam' }, body: JSON.stringify(body) } : {});
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(ERRORS[out.error] || 'Something went wrong. Please try again.'), { status: res.status });
+    return out;
+  }
+
+  const money = (c) => (c / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  const date = (s) => new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  const cap = (s) => s.replace('_', ' ').replace(/^./, (c) => c.toUpperCase());
+  const badge = (s) => h('span', { class: `badge ${s}` }, cap(s));
+  const accNo = (id) => `BL-${String(100000 + id)}`;
+  const field = (label, name, attrs = {}) => h('label', {}, label, h('input', { name, required: true, ...attrs }));
+  const select = (label, name, options) => h('label', {}, label, h('select', { name }, options.map(([v, t]) => h('option', { value: v }, t))));
+  const check = (name, label) => h('label', { class: 'check' }, h('input', { type: 'checkbox', name, required: true }), h('span', {}, label));
+  const table = (heads, rows, empty) => h('div', { class: 'table-scroll' }, rows.length
+    ? h('table', {}, h('thead', {}, h('tr', {}, heads.map((x) => h('th', {}, x)))), h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c))))))
+    : h('p', { class: 'empty' }, empty));
+
+  let flash = '';
+  function form(path, fields, label, { transform = (v) => v, done, success, cls = 'card form' } = {}) {
+    const msg = h('p', { class: 'msg', role: 'status' });
+    const button = h('button', { class: 'btn' }, label);
+    return h('form', { class: cls, onsubmit: async (e) => {
+      e.preventDefault();
+      button.disabled = true;
+      msg.textContent = '';
+      try {
+        const values = Object.fromEntries(new FormData(e.target));
+        for (const box of e.target.querySelectorAll('input[type=checkbox]')) values[box.name] = box.checked;
+        await request(path, transform(values));
+        flash = success || '';
+        await done?.();
+      } catch (err) {
+        if (err.status === 401 && path !== 'login') return signOut();
+        msg.className = 'msg error';
+        msg.textContent = err.message;
+      } finally { button.disabled = false; }
+    } }, fields, button, msg);
+  }
+
+  const reload = async () => { await load(); render(); };
+  const enter = async () => { await load(); location.hash = data.user.role === 'admin' ? 'admin' : 'dashboard'; render(); };
+  const signOut = () => { data = admin = null; location.hash = 'login'; render(); };
+
+  async function load() {
+    try {
+      data = await request('me');
+      admin = data.user.role === 'admin' ? await request('admin/overview') : null;
+    } catch (e) {
+      if (e.status !== 401) throw e;
+      data = admin = null;
+    }
+  }
+
+  function authPage(register) {
+    const fields = register
+      ? [field('Full name', 'name', { maxlength: 80, autocomplete: 'name' }), field('Email', 'email', { type: 'email', autocomplete: 'email' }),
+         field('Country', 'country', { maxlength: 60, autocomplete: 'country-name' }),
+         field('Password (10 characters or more)', 'password', { type: 'password', minlength: 10, maxlength: 128, autocomplete: 'new-password' }),
+         check('acceptDemo', 'I understand this is a demo and no real money is involved.')]
+      : [field('Email', 'email', { type: 'email', autocomplete: 'username' }), field('Password', 'password', { type: 'password', autocomplete: 'current-password' })];
+    return h('main', { class: 'auth' }, h('div', { class: 'card' },
+      h('a', { class: 'logo', href: '/' }, 'B2', h('b', {}, 'Latam')),
+      h('h1', {}, register ? 'Open your demo account' : 'Client login'),
+      form(register ? 'register' : 'login', fields, register ? 'Create account' : 'Log in', { done: enter, cls: '' }),
+      h('p', { class: 'alt' }, register ? 'Already registered? ' : 'New to B2Latam? ',
+        h('a', { href: register ? '#login' : '#register' }, register ? 'Log in' : 'Open a demo account'))));
+  }
+
+  const txRows = (list) => list.map((t) => [date(t.created_at), accNo(t.account_id), cap(t.kind), money(t.cents), badge(t.status)]);
+  const txTable = (list) => table(['Date', 'Account', 'Type', 'Amount', 'Status'], txRows(list), 'No funding requests yet.');
+
+  const pages = {
+    dashboard: ['Overview', () => {
+      const total = data.accounts.reduce((s, a) => s + a.balance, 0);
+      const stat = (k, v) => h('div', { class: 'card' }, h('span', {}, k), h('strong', {}, v));
+      return [h('div', { class: 'stats' }, stat('Simulated balance', money(total)), stat('Trading accounts', String(data.accounts.length)),
+        stat('Pending requests', String(data.transactions.filter((t) => t.status === 'pending').length)), stat('Verification', badge(data.user.kyc))),
+        h('h2', {}, 'Recent activity'), txTable(data.transactions.slice(0, 5))];
+    }],
+    accounts: ['Accounts', () => [
+      table(['Account', 'Type', 'Platform', 'Leverage', 'Balance'], data.accounts.map((a) => [accNo(a.id), cap(a.type), cap(a.platform), `1:${a.leverage}`, money(a.balance)]), 'You have no accounts yet.'),
+      h('h2', {}, 'Open a new account'),
+      form('accounts', [select('Account type', 'type', [['standard', 'Standard'], ['raw', 'Raw']]), select('Platform', 'platform', [['web', 'Web'], ['desktop', 'Desktop']]),
+        select('Leverage', 'leverage', [10, 30, 50, 100].map((n) => [n, `1:${n}`]))], 'Open account', { done: reload, success: 'Account opened.' }),
+    ]],
+    funds: ['Funding', () => {
+      let top;
+      if (data.user.kyc !== 'verified') top = h('p', { class: 'card' }, 'Funding unlocks after your verification is approved. ', h('a', { href: '#verification' }, 'Go to verification'));
+      else if (!data.accounts.length) top = h('p', { class: 'card' }, 'Open a trading account first. ', h('a', { href: '#accounts' }, 'Go to accounts'));
+      else top = form('transactions', [
+        select('Account', 'accountId', data.accounts.map((a) => [a.id, `${accNo(a.id)} · available ${money(a.balance - a.held)}`])),
+        select('Request type', 'kind', [['deposit', 'Simulated deposit'], ['withdrawal', 'Simulated withdrawal']]),
+        field('Amount (USD)', 'amount', { inputmode: 'decimal', placeholder: '500.00' })], 'Submit request', { done: reload, success: 'Request submitted for review.' });
+      return [top, h('h2', {}, 'History'), txTable(data.transactions)];
+    }],
+    verification: ['Verification', () => {
+      const status = h('p', {}, 'Status: ', badge(data.user.kyc));
+      if (['pending', 'verified'].includes(data.user.kyc)) return h('div', { class: 'card form' }, status,
+        h('p', {}, data.user.kyc === 'pending' ? 'An administrator is reviewing your request.' : 'Your account is verified.'));
+      return form('kyc', [status, h('p', {}, 'This demo does not collect identity documents.'), check('confirm', 'The details in my profile are sample or accurate information.')],
+        'Request review', { done: reload, success: 'Review requested.' });
+    }],
+    support: ['Support', () => [
+      form('tickets', [field('Subject', 'subject', { minlength: 3, maxlength: 120 }), h('label', {}, 'Message', h('textarea', { name: 'message', required: true, minlength: 5, maxlength: 2000 }))],
+        'Send ticket', { done: reload, success: 'Ticket sent.' }),
+      h('h2', {}, 'Your tickets'), data.tickets.length ? data.tickets.map((k) => ticket(k)) : h('p', { class: 'card empty' }, 'No tickets yet.'),
+    ]],
+    security: ['Profile & security', () => [
+      h('div', { class: 'card form' }, h('p', {}, data.user.name), h('p', {}, data.user.email), h('p', {}, data.user.country)),
+      h('h2', {}, 'Change password'),
+      form('password', [field('Current password', 'current', { type: 'password', autocomplete: 'current-password' }),
+        field('New password (10 characters or more)', 'next', { type: 'password', minlength: 10, maxlength: 128, autocomplete: 'new-password' })],
+        'Update password', { done: reload, success: 'Password updated. Other sessions were signed out.' }),
+    ]],
+  };
+
+  const ticket = (k, replying) => h('article', { class: 'card ticket-item' },
+    h('h3', {}, k.subject, ' ', badge(k.reply ? 'answered' : 'open')),
+    h('small', {}, replying ? `${k.name} (${k.email}) · ` : '', date(k.created_at)), h('p', {}, k.message),
+    k.reply && h('p', { class: 'reply' }, k.reply),
+    replying && !k.reply && form(`admin/tickets/${k.id}`, h('label', {}, 'Reply', h('textarea', { name: 'reply', required: true, minlength: 2, maxlength: 2000 })), 'Send reply', { done: reload, cls: '' }));
+
+  const decide = (path, yes) => h('div', { class: 'row' }, [[yes, 'Approve', 'btn small'], ['rejected', 'Reject', 'btn small danger']].map(([status, label, cls]) => {
+    const button = h('button', { class: cls, type: 'button', onclick: async () => {
+      button.disabled = true;
+      try { await request(path, { status }); flash = 'Updated.'; await reload(); }
+      catch (e) { flash = e.message; await reload(); }
+    } }, label);
+    return button;
+  }));
+
+  const adminPages = {
+    admin: ['Review queue', () => [
+      h('h2', {}, 'Verification requests'),
+      table(['Client', 'Email', 'Country', 'Action'], admin.clients.filter((c) => c.kyc === 'pending').map((c) => [c.name, c.email, c.country, decide(`admin/kyc/${c.id}`, 'verified')]), 'Nothing to review.'),
+      h('h2', {}, 'Funding requests'),
+      table(['Client', 'Account', 'Type', 'Amount', 'Action'], admin.transactions.map((t) => [t.name, accNo(t.account_id), cap(t.kind), money(t.cents), decide(`admin/transactions/${t.id}`, 'approved')]), 'Nothing to review.'),
+    ]],
+    clients: ['Clients', () => table(['Name', 'Email', 'Country', 'Verification', 'Joined'], admin.clients.map((c) => [c.name, c.email, c.country, badge(c.kyc), date(c.created_at)]), 'No clients yet.')],
+    tickets: ['Support tickets', () => (admin.tickets.length ? admin.tickets.map((k) => ticket(k, true)) : h('p', { class: 'card empty' }, 'No tickets.'))],
+    leads: ['Website enquiries', () => table(['Date', 'Name', 'Email', 'Message'], admin.leads.map((l) => [date(l.created_at), l.name, l.email, l.message]), 'No enquiries.')],
+    security: pages.security,
+  };
+
+  function render() {
+    const route = location.hash.slice(1);
+    if (!data) return app.replaceChildren(authPage(route === 'register'));
+    const set = data.user.role === 'admin' ? adminPages : pages;
+    const key = Object.hasOwn(set, route) ? route : Object.keys(set)[0];
+    const [title, view] = set[key];
+    const nav = h('aside', { class: 'side' }, h('a', { class: 'logo', href: '/' }, 'B2', h('b', {}, 'Latam')),
+      Object.entries(set).map(([k, [label]]) => h('a', { class: 'item', href: `#${k}`, 'aria-current': k === key ? 'page' : false }, label)),
+      h('div', { class: 'who' }, h('p', {}, data.user.email), h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { await request('logout', {}).catch(() => {}); signOut(); } }, 'Log out')));
+    app.replaceChildren(h('div', { class: 'shell' }, nav, h('main', { class: 'content' }, h('h1', {}, title),
+      flash && h('p', { class: 'msg ok', role: 'status' }, flash), view())));
+    flash = '';
+  }
+
+  window.addEventListener('hashchange', async () => { try { if (data) await reload(); else render(); } catch { failed(); } });
+  const failed = () => app.replaceChildren(h('p', { class: 'content' }, 'The server could not be reached. Reload the page to try again.'));
+  load().then(render, failed);
+})();

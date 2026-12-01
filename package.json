@@ -1,0 +1,12 @@
+{
+  "name": "b2latam-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "B2Latam demo broker website and client portal",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test test/api.test.js"
+  }
+}
