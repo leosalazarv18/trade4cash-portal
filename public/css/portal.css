@@ -14,17 +14,22 @@
 .shell { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 34px); }
 .side { background: var(--ink); color: var(--on-ink); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
 .side .logo { margin: 0 10px 24px; }
+.side nav { display: flex; flex-direction: column; gap: 4px; }
 .side a.item { padding: 10px 12px; border-radius: var(--radius); text-decoration: none; color: var(--on-ink-muted); }
 .side a.item:hover, .side a.item[aria-current] { background: #ffffff14; color: var(--on-ink); }
 .side .who { margin-top: auto; padding: 12px; font-size: .82rem; color: var(--on-ink-faint); overflow-wrap: anywhere; }
 .content { padding: 32px; min-width: 0; }
 .content h1 { font-size: 1.8rem; margin-bottom: 22px; }
+.content h1:focus { outline: none; }
 .content h2 { font-size: 1.15rem; margin: 32px 0 12px; }
 
 /* Components */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 1100px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.next-step { margin-bottom: 14px; border-left: 4px solid var(--accent); }
+.next-step a { color: var(--accent-dark); font-weight: 600; }
 .stats span { font-size: .8rem; color: var(--muted); font-weight: 600; }
-.stats strong { display: block; font-size: 1.55rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.stats strong { display: block; font-size: clamp(1.15rem, 2.4vw, 1.55rem); overflow-wrap: anywhere; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .form { max-width: 520px; }
 table { font-size: .9rem; }
 th, td { vertical-align: top; }
@@ -40,6 +45,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
   .shell { display: block; }
   .side { flex-direction: row; flex-wrap: wrap; padding: 14px; }
   .side .logo { width: 100%; margin: 0 0 8px; }
+  .side nav { flex-direction: row; flex-wrap: wrap; width: 100%; }
   .side a.item { padding: 7px 10px; font-size: .9rem; }
   .side .who { margin: 6px 0 0; width: 100%; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
   .content { padding: 20px 16px; }

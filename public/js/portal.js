@@ -57,7 +57,7 @@
     ? h('table', {}, h('thead', {}, h('tr', {}, heads.map((x) => h('th', {}, x)))), h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c))))))
     : h('p', { class: 'empty' }, empty));
 
-  let flash = '';
+  let flash = null; // { text, error } shown once above the next page render
   function form(path, fields, label, { transform = (v) => v, done, success, cls = 'card form' } = {}) {
     const msg = h('p', { class: 'msg', role: 'status' });
     const button = h('button', { class: 'btn' }, label);
@@ -69,7 +69,7 @@
         const values = Object.fromEntries(new FormData(e.target));
         for (const box of e.target.querySelectorAll('input[type=checkbox]')) values[box.name] = box.checked;
         await request(path, transform(values));
-        flash = success || '';
+        flash = success ? { text: success } : null;
         await done?.();
       } catch (err) {
         if (err.status === 401 && path !== 'login') return signOut();
@@ -115,7 +115,13 @@
     dashboard: ['Overview', () => {
       const total = data.accounts.reduce((s, a) => s + a.balance, 0);
       const stat = (k, v) => h('div', { class: 'card' }, h('span', {}, k), h('strong', {}, v));
-      return [h('div', { class: 'stats' }, stat('Simulated balance', money(total)), stat('Trading accounts', String(data.accounts.length)),
+      // Point new clients to the one thing they need to do next.
+      const step = data.user.kyc === 'not_started' || data.user.kyc === 'rejected' ? ['Request verification to unlock simulated funding.', '#verification', 'Go to verification']
+        : !data.accounts.length ? ['Open your first trading account.', '#accounts', 'Open an account']
+        : data.user.kyc === 'verified' && !data.transactions.length ? ['Submit a simulated deposit to see the review flow.', '#funds', 'Go to funding']
+        : null;
+      return [step && h('p', { class: 'card next-step' }, h('strong', {}, 'Next step: '), step[0], ' ', h('a', { href: step[1] }, step[2])),
+        h('div', { class: 'stats' }, stat('Simulated balance', money(total)), stat('Trading accounts', String(data.accounts.length)),
         stat('Pending requests', String(data.transactions.filter((t) => t.status === 'pending').length)), stat('Verification', badge(data.user.kyc))),
         h('h2', {}, 'Recent activity'), txTable(data.transactions.slice(0, 5))];
     }],
@@ -165,8 +171,8 @@
   const decide = (path, yes) => h('div', { class: 'row' }, [[yes, 'Approve', 'btn small'], ['rejected', 'Reject', 'btn small danger']].map(([status, label, cls]) => {
     const button = h('button', { class: cls, type: 'button', onclick: async () => {
       button.disabled = true;
-      try { await request(path, { status }); flash = 'Updated.'; await reload(); }
-      catch (e) { flash = e.message; await reload(); }
+      try { await request(path, { status }); flash = { text: 'Updated.' }; await reload(); }
+      catch (e) { flash = { text: e.message, error: true }; await reload(); }
     } }, label);
     return button;
   }));
@@ -190,13 +196,19 @@
     const set = data.user.role === 'admin' ? adminPages : pages;
     const key = Object.hasOwn(set, route) ? route : Object.keys(set)[0];
     const [title, view] = set[key];
-    const nav = h('aside', { class: 'side' }, logo(),
-      Object.entries(set).map(([k, [label]]) => h('a', { class: 'item', href: `#${k}`, 'aria-current': k === key ? 'page' : false }, label)),
+    const side = h('aside', { class: 'side' }, logo(),
+      h('nav', { 'aria-label': 'Portal' }, Object.entries(set).map(([k, [label]]) => h('a', { class: 'item', href: `#${k}`, 'aria-current': k === key ? 'page' : false }, label))),
       h('div', { class: 'who' }, h('p', {}, data.user.email), h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { await request('logout', {}).catch(() => {}); signOut(); } }, 'Log out')));
-    app.replaceChildren(h('div', { class: 'shell' }, nav, h('main', { class: 'content' }, h('h1', {}, title),
-      flash && h('p', { class: 'msg ok', role: 'status' }, flash), view())));
-    flash = '';
+    const heading = h('h1', { tabindex: '-1' }, title);
+    app.replaceChildren(h('div', { class: 'shell' }, side, h('main', { class: 'content' }, heading,
+      flash && h('p', { class: `msg ${flash.error ? 'error' : 'ok'}`, role: flash.error ? 'alert' : 'status' }, flash.text), view())));
+    flash = null;
+    document.title = `${title} | Trade4Ca$h`;
+    // Move focus to the new page's heading so keyboard and screen-reader users land on the new content.
+    if (shownPage && shownPage !== key) heading.focus();
+    shownPage = key;
   }
+  let shownPage = null;
 
   window.addEventListener('hashchange', async () => { try { if (data) await reload(); else render(); } catch { failed(); } });
   const failed = () => app.replaceChildren(h('p', { class: 'content' }, 'The server could not be reached. Reload the page to try again.'));
