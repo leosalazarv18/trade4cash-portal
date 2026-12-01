@@ -2,7 +2,7 @@ const { DatabaseSync } = require('node:sqlite');
 const fs = require('node:fs');
 const path = require('node:path');
 
-function openDb(file = process.env.DB_FILE || path.join(__dirname, '..', 'data', 'b2latam.db')) {
+function openDb(file = process.env.DB_FILE || path.join(__dirname, '..', 'data', 'trade4cash.db')) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec(`

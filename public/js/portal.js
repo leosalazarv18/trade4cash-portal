@@ -13,6 +13,21 @@
     return el;
   }
 
+  // Same wordmark as the public site header. SVG elements need their own namespace.
+  function logo() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'logo-mark');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const rect = document.createElementNS(NS, 'rect');
+    for (const [k, v] of [['width', 24], ['height', 24], ['rx', 6]]) rect.setAttribute(k, v);
+    const bars = document.createElementNS(NS, 'path');
+    bars.setAttribute('d', 'M6.5 17v-3M12 17v-6.5M17.5 17V7');
+    svg.append(rect, bars);
+    return h('a', { class: 'logo', href: '/', 'aria-label': 'Trade4Cash home' }, svg, h('span', {}, 'Trade4Ca', h('b', {}, '$'), 'h'));
+  }
+
   const ERRORS = {
     bad_credentials: 'Email or password is incorrect.', email_taken: 'That email is already registered.',
     weak_password: 'Use a password with at least 10 characters.', invalid_email: 'Enter a valid email address.',
@@ -24,7 +39,7 @@
   };
 
   async function request(path, body) {
-    const res = await fetch(`/api/${path}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'b2latam' }, body: JSON.stringify(body) } : {});
+    const res = await fetch(`/api/${path}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'trade4cash' }, body: JSON.stringify(body) } : {});
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error(ERRORS[out.error] || 'Something went wrong. Please try again.'), { status: res.status });
     return out;
@@ -34,7 +49,7 @@
   const date = (s) => new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const cap = (s) => s.replace('_', ' ').replace(/^./, (c) => c.toUpperCase());
   const badge = (s) => h('span', { class: `badge ${s}` }, cap(s));
-  const accNo = (id) => `BL-${String(100000 + id)}`;
+  const accNo = (id) => `TC-${String(100000 + id)}`;
   const field = (label, name, attrs = {}) => h('label', {}, label, h('input', { name, required: true, ...attrs }));
   const select = (label, name, options) => h('label', {}, label, h('select', { name }, options.map(([v, t]) => h('option', { value: v }, t))));
   const check = (name, label) => h('label', { class: 'check' }, h('input', { type: 'checkbox', name, required: true }), h('span', {}, label));
@@ -86,10 +101,10 @@
          check('acceptDemo', 'I understand this is a demo and no real money is involved.')]
       : [field('Email', 'email', { type: 'email', autocomplete: 'username' }), field('Password', 'password', { type: 'password', autocomplete: 'current-password' })];
     return h('main', { class: 'auth' }, h('div', { class: 'card' },
-      h('a', { class: 'logo', href: '/' }, 'B2', h('b', {}, 'Latam')),
+      logo(),
       h('h1', {}, register ? 'Open your demo account' : 'Client login'),
       form(register ? 'register' : 'login', fields, register ? 'Create account' : 'Log in', { done: enter, cls: '' }),
-      h('p', { class: 'alt' }, register ? 'Already registered? ' : 'New to B2Latam? ',
+      h('p', { class: 'alt' }, register ? 'Already registered? ' : 'New to Trade4Ca$h? ',
         h('a', { href: register ? '#login' : '#register' }, register ? 'Log in' : 'Open a demo account'))));
   }
 
@@ -175,7 +190,7 @@
     const set = data.user.role === 'admin' ? adminPages : pages;
     const key = Object.hasOwn(set, route) ? route : Object.keys(set)[0];
     const [title, view] = set[key];
-    const nav = h('aside', { class: 'side' }, h('a', { class: 'logo', href: '/' }, 'B2', h('b', {}, 'Latam')),
+    const nav = h('aside', { class: 'side' }, logo(),
       Object.entries(set).map(([k, [label]]) => h('a', { class: 'item', href: `#${k}`, 'aria-current': k === key ? 'page' : false }, label)),
       h('div', { class: 'who' }, h('p', {}, data.user.email), h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { await request('logout', {}).catch(() => {}); signOut(); } }, 'Log out')));
     app.replaceChildren(h('div', { class: 'shell' }, nav, h('main', { class: 'content' }, h('h1', {}, title),

@@ -1,11 +1,11 @@
-# B2Latam: broker website and client portal (demo)
+# Trade4Ca$h: broker website and client portal (demo)
 
 A demonstration project. It is not a licensed broker, handles no real money and executes no trades.
 
 ## Run locally
 Requires Node.js 22.13 or newer. There are no packages to install.
 
-    npm run seed    # creates admin@b2latam.test and client@b2latam.test, prints their passwords
+    npm run seed    # creates admin@trade4cash.test and client@trade4cash.test, prints their passwords
     npm start       # http://localhost:3000
     npm test
 
@@ -22,7 +22,7 @@ Requires Node.js 22.13 or newer. There are no packages to install.
     server.js        HTTP server, security headers, static files
     src/api.js       API routes and business rules
     src/auth.js      password hashing and sessions
-    src/db.js        SQLite schema (data/b2latam.db)
+    src/db.js        SQLite schema (data/trade4cash.db)
     public/          website and portal (plain HTML, CSS, JavaScript)
     public/js/i18n.js  website text in English and Spanish
 
@@ -37,4 +37,4 @@ Rate limits use the connection IP and live in memory. Behind a proxy, all visito
 A real service would also need licensing and legal review, KYC/AML and payment providers,
 a trading platform integration, email verification, password reset, two-factor authentication,
 audit logs, backups and an independent security review.
-Also check that the "B2Latam" name does not conflict with existing trademarks (it resembles the B2Broker / B2Prime names).
+Also check that the "Trade4Ca$h" name does not conflict with existing trademarks before using it publicly.

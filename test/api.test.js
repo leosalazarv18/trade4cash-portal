@@ -15,7 +15,7 @@ test('portal API: auth, permissions, ledger and protections', async (t) => {
     return async (path, body, headers) => {
       const res = await fetch(base + path, {
         method: body ? 'POST' : 'GET',
-        headers: { cookie, ...(body && (headers || { 'content-type': 'application/json', 'x-requested-with': 'b2latam' })) },
+        headers: { cookie, ...(body && (headers || { 'content-type': 'application/json', 'x-requested-with': 'trade4cash' })) },
         body: body && JSON.stringify(body),
       });
       const set = res.headers.get('set-cookie');

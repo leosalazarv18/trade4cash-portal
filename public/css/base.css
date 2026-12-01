@@ -2,24 +2,26 @@
 :root {
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --ink: #071a1c;          /* dark surfaces: header, hero, footer, sidebar */
-  --ink2: #0d2a2d;         /* alternate dark sections */
+  /* Trade4Ca$h palette: deep indigo, warm coral, sand. */
+  --ink: #17143b;          /* dark surfaces: header, hero, footer, sidebar */
+  --ink2: #221d52;         /* alternate dark sections */
   --on-ink: #fff;          /* main text on dark surfaces */
-  --on-ink-muted: #c4d6d4; /* secondary text on dark surfaces */
-  --on-ink-faint: #8fa9a7; /* tertiary text on dark surfaces */
-  --hero-glow: #0f5148;
+  --on-ink-muted: #cdcae9; /* secondary text on dark surfaces */
+  --on-ink-faint: #a29ed0; /* tertiary text on dark surfaces */
+  --hero-glow: #3a2d8c;
 
-  --paper: #f6f4ee;        /* page background */
+  --paper: #f8f4ec;        /* page background */
   --card: #fff;
-  --text: #122426;
-  --muted: #566a6c;
-  --line: #dedbd0;
+  --text: #1d1a33;
+  --muted: #5b5870;
+  --line: #e4ddcf;
 
-  --accent: #12b886;       /* buttons, logo highlight */
-  --on-accent: #04140f;
-  --accent-dark: #087a58;  /* accent text on light backgrounds */
-  --sun: #ffb547;          /* demo notice and focus ring */
-  --on-sun: #2b1a00;
+  --accent: #ff6f4e;       /* buttons, logo highlight */
+  --on-accent: #1f0b05;
+  --accent-dark: #b93c16;  /* accent text on light backgrounds */
+  --notice: #ffd966;       /* demo notice and "sample" labels */
+  --on-notice: #2a2100;
+  --focus: #7a6af2;        /* focus ring, visible on light and dark */
   --red: #b3362c;
 
   --ok-bg: #d5f3e8;   --ok-text: #065f44;
@@ -39,12 +41,15 @@ h1, h2, h3 { line-height: 1.12; letter-spacing: -.025em; }
 h1 { font-size: clamp(2.3rem, 6vw, 4.3rem); }
 h2 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); margin-bottom: 12px; }
 h3 { font-size: 1.15rem; margin-bottom: 6px; }
-:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 .wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
-.logo { font-weight: 800; font-size: 1.4rem; text-decoration: none; letter-spacing: -.04em; }
+.logo { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.4rem; text-decoration: none; letter-spacing: -.04em; }
 .logo b { color: var(--accent); }
+.logo-mark { width: 28px; height: 28px; flex: none; }
+.logo-mark rect { fill: var(--accent); }
+.logo-mark path { fill: none; stroke: var(--on-accent); stroke-width: 2.6; stroke-linecap: round; }
 
 /* Buttons */
 .btn {
@@ -73,7 +78,7 @@ label.check input { width: auto; margin: 5px 0 0; }
 .msg.ok { color: var(--accent-dark); }
 
 /* Demo notice: must stay visible on every page */
-.demo-bar { background: var(--sun); color: var(--on-sun); text-align: center; font-size: .82rem; font-weight: 600; padding: 6px 16px; }
+.demo-bar { background: var(--notice); color: var(--on-notice); text-align: center; font-size: .82rem; font-weight: 600; padding: 6px 16px; }
 
 /* Common components */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px; }

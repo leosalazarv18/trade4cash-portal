@@ -1,8 +1,8 @@
 {
-  "name": "b2latam-portal",
+  "name": "trade4cash-portal",
   "version": "1.0.0",
   "private": true,
-  "description": "B2Latam demo broker website and client portal",
+  "description": "Trade4Ca$h demo broker website and client portal",
   "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node server.js",

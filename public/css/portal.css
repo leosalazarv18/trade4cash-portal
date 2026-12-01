@@ -44,3 +44,4 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
   .side .who { margin: 6px 0 0; width: 100%; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
   .content { padding: 20px 16px; }
 }
+.auth .logo b { color: var(--accent-dark); }

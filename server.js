@@ -47,7 +47,7 @@ function createServer(db = openDb()) {
         let body = {};
         if (req.method !== 'GET') {
           // CSRF defence: JSON-only requests with a custom header, plus SameSite=Strict cookies.
-          if (req.headers['x-requested-with'] !== 'b2latam' || !String(req.headers['content-type']).startsWith('application/json'))
+          if (req.headers['x-requested-with'] !== 'trade4cash' || !String(req.headers['content-type']).startsWith('application/json'))
             throw new HttpError(403, 'forbidden');
           body = await readJson(req);
         }
@@ -66,6 +66,6 @@ function createServer(db = openDb()) {
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
-  createServer().listen(port, () => console.log(`B2Latam running at http://localhost:${port}`));
+  createServer().listen(port, () => console.log(`Trade4Ca$h running at http://localhost:${port}`));
 }
 module.exports = { createServer };

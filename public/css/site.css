@@ -17,7 +17,7 @@ nav a:hover { color: var(--on-ink); }
 .hero .btn.ghost { margin-left: 8px; }
 .ticket { background: #ffffff0d; border: 1px solid #ffffff24; border-radius: 18px; padding: 22px; }
 .ticket h3 { display: flex; justify-content: space-between; font-size: .95rem; }
-.ticket h3 span { color: var(--sun); font-size: .75rem; }
+.ticket h3 span { color: var(--notice); font-size: .75rem; }
 .quote { display: flex; justify-content: space-between; padding: 15px 0; border-top: 1px solid #ffffff1c; font-variant-numeric: tabular-nums; }
 .quote small { display: block; color: var(--on-ink-faint); }
 

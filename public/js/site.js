@@ -16,7 +16,7 @@
     const form = e.target, msg = form.querySelector('.msg');
     let ok = false;
     try {
-      ok = (await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'b2latam' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) })).ok;
+      ok = (await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'trade4cash' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) })).ok;
     } catch {}
     msg.className = `msg ${ok ? 'ok' : 'error'}`;
     msg.textContent = t(ok ? 'sent' : 'err');

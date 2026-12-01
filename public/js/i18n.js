@@ -1,6 +1,6 @@
 // All public-site copy lives here: [English, Spanish].
 const T = {
- demo:['Demonstration project: B2Latam here is not a licensed broker. No real money or trading.','Proyecto de demostración: B2Latam aquí no es un bróker autorizado. No hay dinero ni operaciones reales.'],
+ demo:['Demonstration project: Trade4Ca$h here is not a licensed broker. No real money or trading.','Proyecto de demostración: Trade4Ca$h aquí no es un bróker autorizado. No hay dinero ni operaciones reales.'],
  nMarkets:['Markets','Mercados'], nAccounts:['Account types','Tipos de cuenta'], nPlatforms:['Platforms','Plataformas'], nPartners:['Partners','Socios'], nContact:['Contact','Contacto'],
  login:['Client login','Acceso clientes'], open:['Open demo account','Abrir cuenta demo'],
  eyebrow:['Multi-asset brokerage for Latin America','Corretaje multiactivo para América Latina'],
@@ -26,7 +26,7 @@ const T = {
  sTitle:['Get started in three steps','Comience en tres pasos'], s1:['Register','Regístrese'], s1p:['Create your portal login with an email and a strong password.','Cree su acceso con un correo y una contraseña segura.'],
  s2:['Verify','Verifíquese'], s2p:['Request a review. The demo never asks for identity documents.','Solicite la revisión. La demo nunca pide documentos de identidad.'],
  s3:['Open an account','Abra una cuenta'], s3p:['Pick an account type and submit simulated funding requests.','Elija un tipo de cuenta y envíe solicitudes de fondeo simuladas.'],
- rTitle:['Partner with B2Latam','Sea socio de B2Latam'], rSub:['Programmes a brokerage typically offers to its partners.','Programas que un bróker suele ofrecer a sus socios.'],
+ rTitle:['Partner with Trade4Ca$h','Sea socio de Trade4Ca$h'], rSub:['Programmes a brokerage typically offers to its partners.','Programas que un bróker suele ofrecer a sus socios.'],
  r1:['Introducing brokers','Introducing brokers'], r1p:['Refer clients and support them in their own language.','Refiera clientes y acompáñelos en su idioma.'],
  r2:['Affiliates','Afiliados'], r2p:['Share educational content with a regional audience.','Comparta contenido educativo con una audiencia regional.'],
  r3:['Institutions','Instituciones'], r3p:['Talk to the team about connectivity and liquidity needs.','Hable con el equipo sobre conectividad y liquidez.'],
