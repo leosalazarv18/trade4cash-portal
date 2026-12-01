@@ -1,6 +1,7 @@
 // All public-site copy lives here: [English, Spanish].
 const T = {
  demo:['Demonstration project: Trade4Ca$h here is not a licensed broker. No real money or trading.','Proyecto de demostración: Trade4Ca$h aquí no es un bróker autorizado. No hay dinero ni operaciones reales.'],
+ menu:['Menu','Menú'],
  nMarkets:['Markets','Mercados'], nAccounts:['Account types','Tipos de cuenta'], nPlatforms:['Platforms','Plataformas'], nPartners:['Partners','Socios'], nContact:['Contact','Contacto'],
  login:['Client login','Acceso clientes'], open:['Open demo account','Abrir cuenta demo'],
  eyebrow:['Multi-asset brokerage for Latin America','Corretaje multiactivo para América Latina'],

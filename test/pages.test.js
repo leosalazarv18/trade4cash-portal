@@ -19,7 +19,7 @@ test('public pages, static files and security headers', async (t) => {
     assert.match(await res.text(), /class="demo-bar"/, `${path} keeps the demo notice`);
   }
 
-  for (const path of ['/', '/legal', '/portal', '/css/base.css', '/css/site.css', '/css/portal.css', '/js/i18n.js', '/js/site.js', '/js/portal.js']) {
+  for (const path of ['/', '/legal', '/portal', '/css/base.css', '/css/site.css', '/css/portal.css', '/js/i18n.js', '/js/site.js', '/js/portal.js', '/favicon.svg']) {
     const res = await fetch(base + path);
     assert.equal(res.status, 200, path);
     assert.doesNotMatch(await res.text(), /b2latam|b2broker|b2prime/i, `${path} uses only the Trade4Ca$h name`);

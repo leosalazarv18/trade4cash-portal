@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Trade4Ca$h | Multi-asset brokerage demo</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Trade4Ca$h is a demonstration broker website and client portal built as a portfolio project. No real money or trading.">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/site.css">
 </head>
@@ -13,17 +15,20 @@
   <header>
     <div class="wrap">
       <a class="logo" href="/" aria-label="Trade4Cash home"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6"/><path d="M6.5 17v-3M12 17v-6.5M17.5 17V7"/></svg><span>Trade4Ca<b>$</b>h</span></a>
-      <nav>
-        <a href="/#markets" data-i18n="nMarkets"></a>
-        <a href="/#accounts" data-i18n="nAccounts"></a>
-        <a href="/#platforms" data-i18n="nPlatforms"></a>
-        <a href="/#partners" data-i18n="nPartners"></a>
-        <a href="/#contact" data-i18n="nContact"></a>
-      </nav>
-      <div class="actions">
-        <button class="lang" id="lang" type="button" aria-label="Language / Idioma"></button>
-        <a class="btn ghost small" href="/portal#login" data-i18n="login"></a>
-        <a class="btn small" href="/portal#register" data-i18n="open"></a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">☰</span> <span data-i18n="menu"></span></button>
+      <div class="menu" id="menu">
+        <nav aria-label="Main">
+          <a href="/#markets" data-i18n="nMarkets"></a>
+          <a href="/#accounts" data-i18n="nAccounts"></a>
+          <a href="/#platforms" data-i18n="nPlatforms"></a>
+          <a href="/#partners" data-i18n="nPartners"></a>
+          <a href="/#contact" data-i18n="nContact"></a>
+        </nav>
+        <div class="actions">
+          <button class="lang" id="lang" type="button" aria-label="Language / Idioma"></button>
+          <a class="btn ghost small" href="/portal#login" data-i18n="login"></a>
+          <a class="btn small" href="/portal#register" data-i18n="open"></a>
+        </div>
       </div>
     </div>
   </header>

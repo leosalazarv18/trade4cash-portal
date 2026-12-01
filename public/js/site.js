@@ -11,6 +11,15 @@
   button.addEventListener('click', () => { lang = lang === 'es' ? 'en' : 'es'; store.set(lang); apply(); });
   apply();
 
+  // Mobile menu. Without JavaScript the menu simply stays open (see the .js rules in site.css).
+  document.documentElement.classList.add('js');
+  const header = document.querySelector('header');
+  const toggle = document.getElementById('menu-toggle');
+  const setOpen = (open) => { header.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
+  toggle.addEventListener('click', () => setOpen(!header.classList.contains('open')));
+  document.getElementById('menu').addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && header.classList.contains('open')) { setOpen(false); toggle.focus(); } });
+
   document.getElementById('contact-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target, msg = form.querySelector('.msg');
