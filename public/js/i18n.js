@@ -39,5 +39,6 @@ const T = {
  name:['Name','Nombre'], email:['Email','Correo'], message:['Message','Mensaje'], send:['Send message','Enviar mensaje'],
  sent:['Message received. Thank you.','Mensaje recibido. Gracias.'], err:['We could not send it. Check the fields and try again.','No pudimos enviarlo. Revise los campos e intente de nuevo.'],
  risk:['Risk warning: CFDs and leveraged products carry a high risk of losing money rapidly. Make sure you understand how they work before trading.','Advertencia de riesgo: los CFD y productos apalancados conllevan un alto riesgo de perder dinero rápidamente. Entienda su funcionamiento antes de operar.'],
+ legalOnlyEn:['','Esta página solo está disponible en inglés.'],
  legalLink:['Legal and risk information','Información legal y de riesgo'],
 };

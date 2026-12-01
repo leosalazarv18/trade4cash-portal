@@ -12,7 +12,7 @@ Requires Node.js 22.13 or newer. There are no packages to install.
 ## Pages
 - `/` public website (English and Spanish)
 - `/portal` client portal and admin back office (English only)
-- `/legal` demo and risk notices (English only)
+- `/legal` demo and risk notices (English only; Spanish visitors see a note saying so)
 
 ## Features
 - Client: register, log in, open accounts, request verification, request simulated funding, support tickets, change password
@@ -25,6 +25,14 @@ Requires Node.js 22.13 or newer. There are no packages to install.
     src/db.js        SQLite schema (data/trade4cash.db)
     public/          website and portal (plain HTML, CSS, JavaScript)
     public/js/i18n.js  website text in English and Spanish
+    public/css/base.css  design tokens (colours, radii) and shared components
+    test/            API tests and page/static-file/security-header tests
+
+## Design
+Brand colours live as CSS variables at the top of `public/css/base.css`:
+deep indigo (`--ink`), coral (`--accent`), sand (`--paper`) and a yellow demo notice (`--notice`).
+The logo mark is an inline SVG (three rising bars), repeated in `public/favicon.svg`.
+Keep the yellow demo bar on every page; `npm test` checks that it is there.
 
 ## Link it from your portfolio
 It needs a Node server, so static hosting alone (such as GitHub Pages) cannot run it.
