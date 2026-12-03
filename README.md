@@ -29,10 +29,13 @@ Requires Node.js 22.13 or newer. There are no packages to install.
     test/            API tests and page/static-file/security-header tests
 
 ## Design
-Brand colours live as CSS variables at the top of `public/css/base.css`:
-deep indigo (`--ink`), coral (`--accent`), sand (`--paper`) and a yellow demo notice (`--notice`).
+Design tokens (colours, fonts, radii) are CSS variables at the top of `public/css/base.css`.
+- Colours: navy ink (`--ink`), warm paper (`--paper`, `--paper2`) and one marigold accent (`--accent`); the demo notice uses `--notice`.
+- Type: a book serif for headings, the system sans for text, and a monospace for prices, account numbers and amounts (`.num`).
+  All are system fonts, so nothing is downloaded and the Content-Security-Policy stays `'self'`.
+- Layout: hairline rules and plain columns rather than boxed cards; square-ish corners (4–6px).
 The logo mark is an inline SVG (three rising bars), repeated in `public/favicon.svg`.
-Keep the yellow demo bar on every page; `npm test` checks that it is there.
+Keep the demo bar on every page; `npm test` checks that it is there.
 
 ## Link it from your portfolio
 It needs a Node server, so static hosting alone (such as GitHub Pages) cannot run it.

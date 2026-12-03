@@ -1,53 +1,61 @@
 /* Client portal and admin back office */
 
-/* Log in and register */
-.auth {
-  min-height: calc(100vh - 34px); display: grid; place-items: center; padding: 28px 16px;
-  background: radial-gradient(800px 500px at 80% 0, var(--hero-glow) 0, transparent 70%), var(--ink);
-}
-.auth .card { width: min(430px, 100%); border-radius: 16px; padding: 32px; }
-.auth h1 { font-size: 1.6rem; margin: 22px 0 18px; }
-.auth .btn { width: 100%; }
-.auth p.alt { margin-top: 16px; font-size: .9rem; text-align: center; }
+/* Log in and register: plain paper, one bordered panel */
+.auth { min-height: calc(100vh - 34px); display: grid; place-items: center; padding: 40px 16px; }
+.auth .card { width: min(420px, 100%); padding: 36px; }
+.auth h1 { font-size: 2rem; margin: 28px 0 22px; }
+.auth .btn { width: 100%; margin-top: 4px; }
+.auth p.alt { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+.auth p.alt a { color: var(--text); font-weight: 600; }
 
-/* Layout */
-.shell { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 34px); }
-.side { background: var(--ink); color: var(--on-ink); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
-.side .logo { margin: 0 10px 24px; }
-.side nav { display: flex; flex-direction: column; gap: 4px; }
-.side a.item { padding: 10px 12px; border-radius: var(--radius); text-decoration: none; color: var(--on-ink-muted); }
-.side a.item:hover, .side a.item[aria-current] { background: #ffffff14; color: var(--on-ink); }
-.side .who { margin-top: auto; padding: 12px; font-size: .82rem; color: var(--on-ink-faint); overflow-wrap: anywhere; }
-.content { padding: 32px; min-width: 0; }
-.content h1 { font-size: 1.8rem; margin-bottom: 22px; }
+/* Layout: light sidebar separated by a hairline */
+.shell { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 34px); }
+.side { background: var(--paper2); border-right: 1px solid var(--line); padding: 24px 14px; display: flex; flex-direction: column; gap: 4px; }
+.side .logo { margin: 0 10px 28px; }
+.side nav { display: flex; flex-direction: column; gap: 2px; }
+.side a.item { padding: 9px 12px; border-radius: var(--radius); text-decoration: none; color: var(--muted); font-size: .94rem; border-left: 2px solid transparent; }
+.side a.item:hover { color: var(--text); background: #0000000a; }
+.side a.item[aria-current] { color: var(--text); font-weight: 600; background: var(--card); border-left-color: var(--accent); border-radius: 0 var(--radius) var(--radius) 0; }
+.side .who { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid var(--line); font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+.side .who .btn { margin-top: 10px; }
+.content { padding: 40px 48px; min-width: 0; max-width: 1100px; }
+.content h1 { font-size: 2.1rem; margin-bottom: 28px; }
 .content h1:focus { outline: none; }
-.content h2 { font-size: 1.15rem; margin: 32px 0 12px; }
+.content h2 { font: 600 .8rem var(--font); color: var(--muted); margin: 40px 0 12px; letter-spacing: .02em; }
 
 /* Components */
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--card); }
 @media (min-width: 1100px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.next-step { margin-bottom: 14px; border-left: 4px solid var(--accent); }
-.next-step a { color: var(--accent-dark); font-weight: 600; }
-.stats span { font-size: .8rem; color: var(--muted); font-weight: 600; }
-.stats strong { display: block; font-size: clamp(1.15rem, 2.4vw, 1.55rem); overflow-wrap: anywhere; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.stats .card { border: 0; border-radius: 0; box-shadow: -1px -1px 0 var(--line); padding: 20px 22px; }
+.stats .card > span { font-size: .8rem; color: var(--muted); }
+.stats strong { display: block; font-size: clamp(1.25rem, 2.4vw, 1.7rem); font-weight: 500; overflow-wrap: anywhere; margin-top: 8px; }
+.stats strong .num { letter-spacing: -.03em; }
+.next-step { margin-bottom: 20px; border-left: 3px solid var(--accent); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+.next-step a { color: var(--text); font-weight: 600; }
 .form { max-width: 520px; }
 table { font-size: .9rem; }
 th, td { vertical-align: top; }
-th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+th { font-size: .78rem; font-weight: 600; color: var(--muted); background: #faf8f4; }
+tbody tr:hover td { background: #faf8f4; }
 .empty { color: var(--muted); padding: 18px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .ticket-item { margin-bottom: 12px; overflow-wrap: anywhere; }
+.ticket-item h3 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ticket-item small { color: var(--muted); }
 .ticket-item p { white-space: pre-wrap; margin-top: 8px; }
-.ticket-item .reply { border-left: 3px solid var(--accent); padding-left: 12px; }
+.ticket-item .reply { border-left: 2px solid var(--accent); padding-left: 12px; color: var(--muted); }
 .ticket-item form { margin-top: 12px; }
 
 @media (max-width: 760px) {
   .shell { display: block; }
-  .side { flex-direction: row; flex-wrap: wrap; padding: 14px; }
-  .side .logo { width: 100%; margin: 0 0 8px; }
-  .side nav { flex-direction: row; flex-wrap: wrap; width: 100%; }
-  .side a.item { padding: 7px 10px; font-size: .9rem; }
-  .side .who { margin: 6px 0 0; width: 100%; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-  .content { padding: 20px 16px; }
+  .side { flex-direction: row; flex-wrap: wrap; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .side .logo { width: 100%; margin: 0 0 10px; }
+  .side nav { flex-direction: row; flex-wrap: wrap; width: 100%; gap: 4px; }
+  .side a.item { padding: 6px 10px; font-size: .88rem; border-left: 0; border-bottom: 2px solid transparent; }
+  .side a.item[aria-current] { border-radius: var(--radius); border-bottom-color: var(--accent); }
+  .side .who { margin: 10px 0 0; padding-top: 10px; width: 100%; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  .side .who .btn { margin: 0; }
+  .content { padding: 24px 16px; }
+  .content h1 { font-size: 1.75rem; margin-bottom: 20px; }
+  .auth .card { padding: 26px 22px; }
 }
-.auth .logo b { color: var(--accent-dark); }

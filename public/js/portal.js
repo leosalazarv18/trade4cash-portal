@@ -21,7 +21,7 @@
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     const rect = document.createElementNS(NS, 'rect');
-    for (const [k, v] of [['width', 24], ['height', 24], ['rx', 6]]) rect.setAttribute(k, v);
+    for (const [k, v] of [['width', 24], ['height', 24], ['rx', 5]]) rect.setAttribute(k, v);
     const bars = document.createElementNS(NS, 'path');
     bars.setAttribute('d', 'M6.5 17v-3M12 17v-6.5M17.5 17V7');
     svg.append(rect, bars);
@@ -49,6 +49,7 @@
   const date = (s) => new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const cap = (s) => s.replace('_', ' ').replace(/^./, (c) => c.toUpperCase());
   const badge = (s) => h('span', { class: `badge ${s}` }, cap(s));
+  const fig = (text) => h('span', { class: 'num' }, text); // figures in tables use the monospace
   const accNo = (id) => `TC-${String(100000 + id)}`;
   const field = (label, name, attrs = {}) => h('label', {}, label, h('input', { name, required: true, ...attrs }));
   const select = (label, name, options) => h('label', {}, label, h('select', { name }, options.map(([v, t]) => h('option', { value: v }, t))));
@@ -108,7 +109,7 @@
         h('a', { href: register ? '#login' : '#register' }, register ? 'Log in' : 'Open a demo account'))));
   }
 
-  const txRows = (list) => list.map((t) => [date(t.created_at), accNo(t.account_id), cap(t.kind), money(t.cents), badge(t.status)]);
+  const txRows = (list) => list.map((t) => [date(t.created_at), fig(accNo(t.account_id)), cap(t.kind), fig(money(t.cents)), badge(t.status)]);
   const txTable = (list) => table(['Date', 'Account', 'Type', 'Amount', 'Status'], txRows(list), 'No funding requests yet.');
 
   const pages = {
@@ -121,12 +122,12 @@
         : data.user.kyc === 'verified' && !data.transactions.length ? ['Submit a simulated deposit to see the review flow.', '#funds', 'Go to funding']
         : null;
       return [step && h('p', { class: 'card next-step' }, h('strong', {}, 'Next step: '), step[0], ' ', h('a', { href: step[1] }, step[2])),
-        h('div', { class: 'stats' }, stat('Simulated balance', money(total)), stat('Trading accounts', String(data.accounts.length)),
+        h('div', { class: 'stats' }, stat('Simulated balance', fig(money(total))), stat('Trading accounts', String(data.accounts.length)),
         stat('Pending requests', String(data.transactions.filter((t) => t.status === 'pending').length)), stat('Verification', badge(data.user.kyc))),
         h('h2', {}, 'Recent activity'), txTable(data.transactions.slice(0, 5))];
     }],
     accounts: ['Accounts', () => [
-      table(['Account', 'Type', 'Platform', 'Leverage', 'Balance'], data.accounts.map((a) => [accNo(a.id), cap(a.type), cap(a.platform), `1:${a.leverage}`, money(a.balance)]), 'You have no accounts yet.'),
+      table(['Account', 'Type', 'Platform', 'Leverage', 'Balance'], data.accounts.map((a) => [fig(accNo(a.id)), cap(a.type), cap(a.platform), fig(`1:${a.leverage}`), fig(money(a.balance))]), 'You have no accounts yet.'),
       h('h2', {}, 'Open a new account'),
       form('accounts', [select('Account type', 'type', [['standard', 'Standard'], ['raw', 'Raw']]), select('Platform', 'platform', [['web', 'Web'], ['desktop', 'Desktop']]),
         select('Leverage', 'leverage', [10, 30, 50, 100].map((n) => [n, `1:${n}`]))], 'Open account', { done: reload, success: 'Account opened.' }),
@@ -182,7 +183,7 @@
       h('h2', {}, 'Verification requests'),
       table(['Client', 'Email', 'Country', 'Action'], admin.clients.filter((c) => c.kyc === 'pending').map((c) => [c.name, c.email, c.country, decide(`admin/kyc/${c.id}`, 'verified')]), 'Nothing to review.'),
       h('h2', {}, 'Funding requests'),
-      table(['Client', 'Account', 'Type', 'Amount', 'Action'], admin.transactions.map((t) => [t.name, accNo(t.account_id), cap(t.kind), money(t.cents), decide(`admin/transactions/${t.id}`, 'approved')]), 'Nothing to review.'),
+      table(['Client', 'Account', 'Type', 'Amount', 'Action'], admin.transactions.map((t) => [t.name, fig(accNo(t.account_id)), cap(t.kind), fig(money(t.cents)), decide(`admin/transactions/${t.id}`, 'approved')]), 'Nothing to review.'),
     ]],
     clients: ['Clients', () => table(['Name', 'Email', 'Country', 'Verification', 'Joined'], admin.clients.map((c) => [c.name, c.email, c.country, badge(c.kyc), date(c.created_at)]), 'No clients yet.')],
     tickets: ['Support tickets', () => (admin.tickets.length ? admin.tickets.map((k) => ticket(k, true)) : h('p', { class: 'card empty' }, 'No tickets.'))],
