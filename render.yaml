@@ -1,0 +1,17 @@
+# Render Blueprint: one free web service for the website, the client portal and the API.
+# Free services have no persistent disk, so the demo database resets whenever the service
+# sleeps or redeploys. The seed runs on every start, recreating the demo admin and client;
+# their new passwords are printed in the service's logs (visible only to you).
+services:
+  - type: web
+    name: trade4cash
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: npm run seed && npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
