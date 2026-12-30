@@ -321,11 +321,16 @@ Keep the demo bar on every page; `npm test` checks that it is there.
   holds the rules and SQL with no knowledge of HTTP.
 - **Rate limits live in memory, per visitor.** They reset on restart and assume one server process. Behind a proxy,
   `TRUST_PROXY` says how many entries of `X-Forwarded-For` to trust. Setting it too low is the safe mistake.
-- **Hosting assumptions.** On Render's free plan, at least three proxies sit in front of the app: Cloudflare, then
-  Render's own. Render does not document the count, so it was found by testing: with `TRUST_PROXY` at 1 or 2 the logs
-  showed a Render-internal `10.x` address for every visitor. It is set to 3; check the `ip` field after any change.
-  Render's free plan also has no persistent disk. So the demo database resets on every restart, and
-  the seed runs at every start.
+- **Hosting assumptions.** On Render, requests pass through Cloudflare and then Render's own proxies. Render does not
+  document how, so `TRUST_PROXY` was tested on the live service, with and without a forged `X-Forwarded-For`:
+  - 1 and 2 logged Render-internal `10.x` addresses, the same for every visitor.
+  - 3 logs Cloudflare's addresses (`172.71.x`), and a forged header cannot change them.
+  - 4 logged the real visitor, but a forged `X-Forwarded-For: 1.2.3.4` came through as `1.2.3.4`.
+
+  So `TRUST_PROXY=3`: rate limits are counted per Cloudflare server, not per visitor, and nobody can choose their own.
+  `X-Forwarded-For` alone cannot identify visitors safely on Render (see Future improvements).
+- **No persistent disk.** Render's free plan has none, so the demo database resets on every restart, and the seed
+  runs at every start.
 - **Portal language.** The portal is English only. Error messages follow the visitor's site language, so a
   Spanish-speaking visitor may see Spanish errors on English screens.
 
@@ -347,7 +352,9 @@ restarts, use a host with a persistent disk and point `DB_FILE` at it.
   deposit and approve it.
 - **Persistence:** a persistent disk (or a hosted database), so the demo keeps its data across restarts.
 - **Translation:** translate the portal, or keep its error messages English until it is translated.
-- **Rate limits:** move them to a shared store if the app ever runs as more than one process.
+- **Rate limits per visitor on Render:** read Cloudflare's `CF-Connecting-IP` header, behind a setting, and check on the
+  live service that a forged value cannot get through. Move the limits to a shared store if the app ever runs as more
+  than one process.
 - **Account basics:** email verification, password reset and two-factor authentication.
 - **Records:** an audit log of admin decisions, and database backups.
 - **Browser tests:** for `public/js/` (portal and site), which today are only checked by lint.
