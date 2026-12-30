@@ -1,7 +1,12 @@
+// @ts-check
 const { DatabaseSync } = require('node:sqlite');
 const fs = require('node:fs');
 const path = require('node:path');
 
+/**
+ * @param {string} [file]  ':memory:' for a throwaway database.
+ * @returns {import('./types').Db}
+ */
 function openDb(file = process.env.DB_FILE || path.join(__dirname, '..', 'data', 'trade4cash.db')) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
@@ -56,4 +61,10 @@ function openDb(file = process.env.DB_FILE || path.join(__dirname, '..', 'data',
   `);
   return db;
 }
-module.exports = { openDb };
+// Throws if the database is closed or broken.
+/** @param {import('./types').Db} db */
+function ping(db) {
+  db.prepare('SELECT 1').get();
+}
+
+module.exports = { openDb, ping };

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      # The build's first stage runs npm ci and npm run check again, inside the image.
+      - name: Build
+        run: docker build -t trade4cash:ci .
+
+      - name: Start
+        run: docker run -d --name trade4cash -p 3000:3000 trade4cash:ci
+
+      - name: Wait for /api/health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health 2>/dev/null; then echo; exit 0; fi
+            sleep 1
+          done
+          echo "::error::/api/health did not answer within 30 seconds"
+          exit 1
+
+      - name: Check pages and a JSON 404
+        run: |
+          set -e
+          for path in / /portal; do
+            curl -fsS "http://127.0.0.1:3000$path" -o page.html
+            grep -q 'class="demo-bar"' page.html || { echo "::error::$path has no demo notice"; exit 1; }
+            echo "$path ok"
+          done
+          status=$(curl -sS -o body.json -w '%{http_code} %{content_type}' http://127.0.0.1:3000/api/does-not-exist)
+          echo "/api/does-not-exist -> $status $(cat body.json)"
+          case "$status" in "404 application/json"*) ;; *) echo "::error::expected a JSON 404, got $status"; exit 1;; esac
+          grep -q '"code":"not_found"' body.json || { echo "::error::body has no \"code\":\"not_found\""; exit 1; }
+
+      - name: Stop gracefully
+        run: |
+          docker stop trade4cash
+          code=$(docker inspect -f '{{.State.ExitCode}}' trade4cash)
+          echo "exit code $code"
+          test "$code" = 0
+
+      - name: Container log
+        if: always()
+        # Mask the seed's demo passwords: the log of a public repository's CI run is public.
+        run: docker logs trade4cash 2>&1 | sed -E 's/(@trade4cash\.test +).*/\1[password hidden]/' || true

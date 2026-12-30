@@ -1,3 +1,4 @@
+// @ts-check
 // Creates (or resets) one admin and one sample client with random passwords.
 const crypto = require('node:crypto');
 const { openDb } = require('./db');
@@ -14,7 +15,7 @@ const { hashPassword } = require('./auth');
       ON CONFLICT(email) DO UPDATE SET password=excluded.password`).run(name, mail, await hashPassword(pass), role, kyc);
     console.log(`${role.padEnd(6)}  ${mail}  ${pass}`);
   }
-  const { id } = db.prepare("SELECT id FROM users WHERE email='client@trade4cash.test'").get();
+  const { id } = /** @type {{ id: number }} */ (db.prepare("SELECT id FROM users WHERE email='client@trade4cash.test'").get());
   if (!db.prepare('SELECT 1 FROM accounts WHERE user_id=?').get(id)) {
     const acc = db.prepare("INSERT INTO accounts (user_id,type,platform,leverage) VALUES (?,'standard','web',30)").run(id);
     db.prepare("INSERT INTO transactions (account_id,kind,cents,status) VALUES (?,'deposit',1000000,'approved')").run(acc.lastInsertRowid);

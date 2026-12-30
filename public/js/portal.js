@@ -28,20 +28,44 @@
     return h('a', { class: 'logo', href: '/', 'aria-label': 'Trade4Cash home' }, svg, h('span', {}, 'Trade4Ca', h('b', {}, '$'), 'h'));
   }
 
+  // API error codes -> [English, Spanish]. The portal UI is English; error text follows the language
+  // chosen on the public site (localStorage "lang") or the browser, like the site does.
+  const savedLang = (() => { try { return localStorage.getItem('lang'); } catch { return null; } })();
+  const L = (savedLang || (navigator.language.startsWith('es') ? 'es' : 'en')) === 'es' ? 1 : 0;
   const ERRORS = {
-    bad_credentials: 'Email or password is incorrect.', email_taken: 'That email is already registered.',
-    weak_password: 'Use a password with at least 10 characters.', invalid_email: 'Enter a valid email address.',
-    invalid_input: 'Check the fields and try again.', invalid_amount: 'Enter an amount from 1.00 to 1,000,000.00, with up to 2 decimals.',
-    insufficient_funds: 'The amount is higher than the available balance.', kyc_required: 'Verification must be approved first.',
-    account_limit: 'You can hold up to 5 accounts.', wrong_password: 'Your current password is incorrect.',
-    too_many_requests: 'Too many attempts. Please wait and try again.', must_accept: 'Please tick the confirmation box.',
-    already_processed: 'This item was already processed.',
+    bad_request: ['The request could not be understood. Please try again.', 'No se pudo entender la solicitud. Intente de nuevo.'],
+    invalid_json: ['The request could not be read. Please try again.', 'No se pudo leer la solicitud. Intente de nuevo.'],
+    too_large: ['That is too much text. Please shorten it.', 'El texto es demasiado largo. Acórtelo, por favor.'],
+    forbidden: ['You are not allowed to do that.', 'No tiene permiso para hacer eso.'],
+    unauthorized: ['Please log in again.', 'Vuelva a iniciar sesión.'],
+    not_found: ['That item was not found.', 'No se encontró ese elemento.'],
+    method_not_allowed: ['That action is not available.', 'Esa acción no está disponible.'],
+    invalid_input: ['Check the fields and try again.', 'Revise los campos e intente de nuevo.'],
+    invalid_email: ['Enter a valid email address.', 'Ingrese un correo válido.'],
+    weak_password: ['Use a password with at least 10 characters.', 'Use una contraseña de al menos 10 caracteres.'],
+    must_accept: ['Please tick the confirmation box.', 'Marque la casilla de confirmación.'],
+    email_taken: ['That email is already registered.', 'Ese correo ya está registrado.'],
+    bad_credentials: ['Email or password is incorrect.', 'El correo o la contraseña no son correctos.'],
+    too_many_requests: ['Too many attempts. Please wait and try again.', 'Demasiados intentos. Espere e intente de nuevo.'],
+    kyc_locked: ['Verification was already requested or approved.', 'La verificación ya fue solicitada o aprobada.'],
+    kyc_required: ['Verification must be approved first.', 'Primero debe aprobarse la verificación.'],
+    account_limit: ['You can hold up to 5 accounts.', 'Puede tener hasta 5 cuentas.'],
+    invalid_amount: ['Enter an amount from 1.00 to 1,000,000.00, with up to 2 decimals.', 'Ingrese un monto de 1.00 a 1,000,000.00, con hasta 2 decimales.'],
+    insufficient_funds: ['The amount is higher than the available balance.', 'El monto supera el saldo disponible.'],
+    wrong_password: ['Your current password is incorrect.', 'Su contraseña actual no es correcta.'],
+    already_processed: ['This item was already processed.', 'Este elemento ya fue procesado.'],
+    server_error: ['Something went wrong. Please try again.', 'Algo salió mal. Intente de nuevo.'],
   };
 
+  // Every /api response is JSON; errors are { error: { code, message } }.
   async function request(path, body) {
     const res = await fetch(`/api/${path}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'trade4cash' }, body: JSON.stringify(body) } : {});
     const out = await res.json().catch(() => ({}));
-    if (!res.ok) throw Object.assign(new Error(ERRORS[out.error] || 'Something went wrong. Please try again.'), { status: res.status });
+    if (!res.ok) {
+      const code = out.error?.code;
+      const text = ERRORS[code]?.[L] || (L === 0 && out.error?.message) || ERRORS.server_error[L];
+      throw Object.assign(new Error(text), { status: res.status, code });
+    }
     return out;
   }
 

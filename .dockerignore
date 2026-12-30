@@ -1,0 +1,22 @@
+# Never send secrets or local data into the build.
+.env
+.env.*
+**/.env
+**/.env.*
+data/
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+
+# Installed fresh by npm ci inside the image.
+node_modules/
+
+# Not needed to build or check.
+.git/
+.gitignore
+.dockerignore
+Dockerfile
+render.yaml
+*.log
+.DS_Store

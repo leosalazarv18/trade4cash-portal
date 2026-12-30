@@ -1,17 +1,27 @@
-# Render Blueprint: one free web service for the website, the client portal and the API.
-# Free services have no persistent disk, so the demo database resets whenever the service
-# sleeps or redeploys. The seed runs on every start, recreating the demo admin and client;
-# their new passwords are printed in the service's logs (visible only to you).
+# Render Blueprint: one free web service for the website, the client portal and the API, built from ./Dockerfile.
+# The image's build stage runs `npm run check` (lint, types, tests), so a failing check fails the deploy.
+# Free services have no persistent disk, so the demo database resets whenever the service sleeps or redeploys.
+# On every start the image runs the seed, which recreates the demo admin and client and prints their new
+# passwords in the service's logs (visible only to you), then starts the server as the process that gets SIGTERM.
 services:
   - type: web
     name: trade4cash
-    runtime: node
+    runtime: docker
     plan: free
-    buildCommand: node --version
-    startCommand: npm run seed && npm start
-    healthCheckPath: /
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    # Render keeps variables from earlier versions of this file, so every variable the image reads is set here,
+    # even where it matches the image's own default.
     envVars:
-      - key: NODE_VERSION
-        value: "22"
       - key: NODE_ENV
         value: production
+      # The port the server listens on and the image's HEALTHCHECK uses (Render would otherwise set 10000).
+      - key: PORT
+        value: "3000"
+      - key: DB_FILE
+        value: /app/data/trade4cash.db
+      # Render's load balancer sits in front of the service. Too low is safe (visitors share a limit);
+      # too high lets visitors forge X-Forwarded-For. Check the "ip" field in the request logs after deploying.
+      - key: TRUST_PROXY
+        value: "1"

@@ -1,5 +1,7 @@
 // All public-site copy lives here: [English, Spanish].
 // Voice: plain and specific. Say what the product does and what is simulated; no slogans, no claims we can't back.
+// T is read by site.js: classic scripts loaded on the same page share one global scope.
+// oxlint-disable-next-line no-unused-vars
 const T = {
  demo:['Demonstration project: Trade4Ca$h here is not a licensed broker. No real money or trading.','Proyecto de demostración: Trade4Ca$h aquí no es un bróker autorizado. No hay dinero ni operaciones reales.'],
  menu:['Menu','Menú'],
