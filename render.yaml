@@ -21,7 +21,8 @@ services:
         value: "3000"
       - key: DB_FILE
         value: /app/data/trade4cash.db
-      # Tested on the live service: 1 and 2 log Render-internal addresses (10.x), 3 logs Cloudflare's (172.71.x)
-      # and cannot be forged, 4 lets a forged X-Forwarded-For through. Do not raise it. See the README.
+      # Tested on the live service: 1 and 2 log Render-internal addresses (10.x); 3 logged Cloudflare's (172.71.x)
+      # at first and the real visitor later, and blocked every forged X-Forwarded-For; 4 let a forged one through.
+      # Do not raise it. See the README.
       - key: TRUST_PROXY
         value: "3"

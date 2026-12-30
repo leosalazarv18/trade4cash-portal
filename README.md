@@ -324,11 +324,14 @@ Keep the demo bar on every page; `npm test` checks that it is there.
 - **Hosting assumptions.** On Render, requests pass through Cloudflare and then Render's own proxies. Render does not
   document how, so `TRUST_PROXY` was tested on the live service, with and without a forged `X-Forwarded-For`:
   - 1 and 2 logged Render-internal `10.x` addresses, the same for every visitor.
-  - 3 logs Cloudflare's addresses (`172.71.x`), and a forged header cannot change them.
+  - 3 logged a Cloudflare address (`172.71.x`) in the first test and the visitor's real IP in every later one.
+    A forged header was blocked every time (7 of 7).
   - 4 logged the real visitor, but a forged `X-Forwarded-For: 1.2.3.4` came through as `1.2.3.4`.
 
-  So `TRUST_PROXY=3`: rate limits are counted per Cloudflare server, not per visitor, and nobody can choose their own.
-  `X-Forwarded-For` alone cannot identify visitors safely on Render (see Future improvements).
+  So `TRUST_PROXY=3`. The path in front of the app is undocumented and changed during testing: on a longer path, limits
+  are counted per Cloudflare server instead of per visitor (still safe). If it ever got shorter, 3 could let a forged
+  address through, as 4 did. `X-Forwarded-For` alone cannot identify visitors reliably on Render (see Future
+  improvements).
 - **No persistent disk.** Render's free plan has none, so the demo database resets on every restart, and the seed
   runs at every start.
 - **Portal language.** The portal is English only. Error messages follow the visitor's site language, so a
