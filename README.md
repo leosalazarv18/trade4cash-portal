@@ -321,9 +321,10 @@ Keep the demo bar on every page; `npm test` checks that it is there.
   holds the rules and SQL with no knowledge of HTTP.
 - **Rate limits live in memory, per visitor.** They reset on restart and assume one server process. Behind a proxy,
   `TRUST_PROXY` says how many entries of `X-Forwarded-For` to trust. Setting it too low is the safe mistake.
-- **Hosting assumptions.** On Render's free plan, at least three proxies sit in front of the app: Cloudflare, then
-  Render's own. Render does not document the count, so it was found by testing: with `TRUST_PROXY` at 1 or 2 the logs
-  showed a Render-internal `10.x` address for every visitor. It is set to 3; check the `ip` field after any change.
+- **Hosting assumptions.** On Render's free plan, a request passes through Cloudflare and then Render's own proxies
+  before it reaches the app. Render does not document the count, so `TRUST_PROXY=4` was found by testing: 1 and 2
+  logged Render-internal `10.x` addresses, and 3 logged Cloudflare's. Check the `ip` field after any change, with and
+  without a fake `X-Forwarded-For` header.
   Render's free plan also has no persistent disk. So the demo database resets on every restart, and
   the seed runs at every start.
 - **Portal language.** The portal is English only. Error messages follow the visitor's site language, so a
