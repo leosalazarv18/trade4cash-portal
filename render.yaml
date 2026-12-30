@@ -21,10 +21,9 @@ services:
         value: "3000"
       - key: DB_FILE
         value: /app/data/trade4cash.db
-      # Render does not document how many proxies sit in front of a service; this was found by testing.
-      # 1 and 2 logged Render-internal addresses (10.x), 3 logged Cloudflare's (172.71.x), so the visitor is
-      # the 4th address from the right. Too low is safe (visitors share a limit); too high lets visitors forge
-      # X-Forwarded-For. After changing it, check the "ip" field in the request logs, with and without a fake
-      # X-Forwarded-For header.
+      # At least three proxies sit in front of the service (Cloudflare, then Render's own). With 1 and 2, the
+      # logs still showed a Render-internal address (10.x) for every visitor; Render does not document the count.
+      # Too low is safe (visitors share a limit); too high lets visitors forge X-Forwarded-For.
+      # After changing it, check the "ip" field in the request logs, with and without a fake X-Forwarded-For.
       - key: TRUST_PROXY
-        value: "4"
+        value: "3"
