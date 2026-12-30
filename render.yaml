@@ -21,7 +21,8 @@ services:
         value: "3000"
       - key: DB_FILE
         value: /app/data/trade4cash.db
-      # Render's load balancer sits in front of the service. Too low is safe (visitors share a limit);
+      # Two proxies sit in front of the service: Cloudflare, then Render's load balancer. With 1, the logs
+      # showed a Render-internal address (10.x) for every visitor. Too low is safe (visitors share a limit);
       # too high lets visitors forge X-Forwarded-For. Check the "ip" field in the request logs after deploying.
       - key: TRUST_PROXY
-        value: "1"
+        value: "2"
